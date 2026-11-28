@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200;
+  }
+}
+
+/* Viewer: prevent selection, drag, callouts on rendered canvas & overlays */
+.protected-content,
+.protected-content * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* Allow typing into the page-jump input inside the toolbar */
+.protected-content input {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Strict view-only: never print document content */
+@media print {
+  html,
+  body,
+  body * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+}
