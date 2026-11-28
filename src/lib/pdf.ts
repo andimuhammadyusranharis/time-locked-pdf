@@ -1,13 +1,35 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { createCanvas, type Canvas } from "@napi-rs/canvas";
+import { createCanvas, GlobalFonts, type Canvas } from "@napi-rs/canvas";
 
 type PdfjsModule = typeof import("pdfjs-dist/legacy/build/pdf.mjs");
 
 let pdfjsPromise: Promise<PdfjsModule> | null = null;
+let fontsRegistered = false;
+
+const WATERMARK_FONT_FAMILY = "TLPSans";
 
 function pdfjsRoot(): string {
   return path.join(/*turbopackIgnore: true*/ process.cwd(), "node_modules", "pdfjs-dist");
+}
+
+/**
+ * Register bundled Liberation Sans TTFs with @napi-rs/canvas so watermark text
+ * renders reliably on minimal serverless Linux containers (e.g. Vercel) that
+ * ship with zero OS system fonts.
+ */
+export function ensureWatermarkFonts(): string {
+  if (!fontsRegistered) {
+    const fontsDir = path.join(/*turbopackIgnore: true*/ pdfjsRoot(), "standard_fonts");
+    try {
+      GlobalFonts.registerFromPath(path.join(fontsDir, "LiberationSans-Regular.ttf"), WATERMARK_FONT_FAMILY);
+      GlobalFonts.registerFromPath(path.join(fontsDir, "LiberationSans-Bold.ttf"), WATERMARK_FONT_FAMILY);
+    } catch {
+      /* Fallback to system sans-serif if bundled font path is unavailable */
+    }
+    fontsRegistered = true;
+  }
+  return GlobalFonts.has(WATERMARK_FONT_FAMILY) ? WATERMARK_FONT_FAMILY : "sans-serif";
 }
 
 function loadPdfjs(): Promise<PdfjsModule> {
@@ -90,6 +112,7 @@ export interface WatermarkInfo {
  * region cannot strip attribution.
  */
 export function applyWatermark(canvas: Canvas, info: WatermarkInfo): void {
+  const fontFamily = ensureWatermarkFonts();
   const ctx = canvas.getContext("2d");
   const w = canvas.width;
   const h = canvas.height;
@@ -100,7 +123,7 @@ export function applyWatermark(canvas: Canvas, info: WatermarkInfo): void {
   // 1. Dense staggered diagonal grid covering 100% of the page surface
   const fontSize = Math.max(13, Math.round(w / 52));
   ctx.save();
-  ctx.font = `bold ${fontSize}px sans-serif`;
+  ctx.font = `bold ${fontSize}px "${fontFamily}", sans-serif`;
   ctx.textBaseline = "middle";
   ctx.translate(w / 2, h / 2);
   ctx.rotate(-Math.PI / 6);
@@ -124,7 +147,7 @@ export function applyWatermark(canvas: Canvas, info: WatermarkInfo): void {
   const pageTag = info.pageNumber ? `P${info.pageNumber}${info.pageCount ? `/${info.pageCount}` : ""} • ` : "";
   const badgeText = `RENDERED ${info.timestamp} • ${pageTag}SID ${info.sessionId}`;
   ctx.save();
-  ctx.font = `bold ${badgeFs}px monospace`;
+  ctx.font = `bold ${badgeFs}px "${fontFamily}", monospace`;
   const padX = badgeFs * 0.8;
   const padY = badgeFs * 0.5;
   const bw = ctx.measureText(badgeText).width + padX * 2;
@@ -145,7 +168,7 @@ export function applyWatermark(canvas: Canvas, info: WatermarkInfo): void {
   ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
   ctx.fillRect(0, h - band, w, band);
   ctx.fillStyle = "rgba(15, 23, 42, 0.80)";
-  ctx.font = `${fs}px monospace`;
+  ctx.font = `${fs}px "${fontFamily}", monospace`;
   ctx.textBaseline = "middle";
   ctx.fillText(`CONFIDENTIAL — VIEW-ONLY — ${primaryLine}`, fs, h - band / 2);
   ctx.restore();

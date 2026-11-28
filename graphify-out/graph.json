@@ -64,32 +64,6 @@
       "source_location": "L12"
     },
     {
-      "id": "src_lib_adminauth_adminpayload",
-      "label": "AdminPayload",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "adminpayload",
-      "source_file": "src/lib/adminAuth.ts",
-      "source_location": "L10"
-    },
-    {
-      "id": "src_lib_env_storagebackendmode",
-      "label": "StorageBackendMode",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "storagebackendmode",
-      "source_file": "src/lib/env.ts",
-      "source_location": "L29"
-    },
-    {
       "id": "src_lib_viewersessionpolicy_clientfingerprint",
       "label": "ClientFingerprint",
       "_callable": true,
@@ -153,6 +127,19 @@
       "norm_label": "viewersessionstatus",
       "source_file": "src/lib/viewerSessionPolicy.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "tests_mobilepolicyroutes_test_mocksessionrow",
+      "label": "MockSessionRow",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "viewerSession.ts",
+      "file_type": "code",
+      "norm_label": "mocksessionrow",
+      "source_file": "tests/mobilePolicyRoutes.test.ts",
+      "source_location": "L16"
     },
     {
       "id": "src_lib_storage_databasefilestorage",
@@ -244,6 +231,45 @@
       "norm_label": "storedfilerepo",
       "source_file": "src/lib/storage.ts",
       "source_location": "L92"
+    },
+    {
+      "id": "src_lib_adminauth_adminpayload",
+      "label": "AdminPayload",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "adminpayload",
+      "source_file": "src/lib/adminAuth.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_lib_env_storagebackendmode",
+      "label": "StorageBackendMode",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "storagebackendmode",
+      "source_file": "src/lib/env.ts",
+      "source_location": "L29"
+    },
+    {
+      "id": "scripts_e2e_jar",
+      "label": "Jar",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "jar",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L34"
     },
     {
       "id": "src_app_api_admin_documents_id_route_ctx",
@@ -493,19 +519,6 @@
       "source_location": "L64"
     },
     {
-      "id": "scripts_e2e_jar",
-      "label": "Jar",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "jar",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L34"
-    },
-    {
       "id": "src_lib_pdf_pdfjsmodule",
       "label": "PdfjsModule",
       "_callable": true,
@@ -529,20 +542,7 @@
       "file_type": "code",
       "norm_label": "watermarkinfo",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L77"
-    },
-    {
-      "id": "tests_mobilepolicyroutes_test_mocksessionrow",
-      "label": "MockSessionRow",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "mocksessionrow",
-      "source_file": "tests/mobilePolicyRoutes.test.ts",
-      "source_location": "L16"
+      "source_location": "L99"
     },
     {
       "id": "src_app_admin_admindashboard_codeinfo",
@@ -597,18 +597,6 @@
       "source_location": "L92"
     },
     {
-      "id": "src_app_api_admin_login_route_post",
-      "label": "POST()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "post()",
-      "source_file": "src/app/api/admin/login/route.ts",
-      "source_location": "L9"
-    },
-    {
       "id": "src_app_api_view_slug_session_route_delete",
       "label": "DELETE()",
       "_callable": true,
@@ -655,54 +643,6 @@
       "norm_label": "decodeadminsession()",
       "source_file": "src/lib/adminAuth.ts",
       "source_location": "L19"
-    },
-    {
-      "id": "src_lib_adminauth_encodeadminsession",
-      "label": "encodeAdminSession()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "encodeadminsession()",
-      "source_file": "src/lib/adminAuth.ts",
-      "source_location": "L15"
-    },
-    {
-      "id": "src_lib_adminauth_ensureadminseeded",
-      "label": "ensureAdminSeeded()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "ensureadminseeded()",
-      "source_file": "src/lib/adminAuth.ts",
-      "source_location": "L38"
-    },
-    {
-      "id": "src_lib_adminauth_setadmincookie",
-      "label": "setAdminCookie()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "setadmincookie()",
-      "source_file": "src/lib/adminAuth.ts",
-      "source_location": "L73"
-    },
-    {
-      "id": "src_lib_adminauth_verifyadmincredentials",
-      "label": "verifyAdminCredentials()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "verifyadmincredentials()",
-      "source_file": "src/lib/adminAuth.ts",
-      "source_location": "L67"
     },
     {
       "id": "src_lib_crypto_mac",
@@ -765,42 +705,6 @@
       "source_location": "L21"
     },
     {
-      "id": "src_lib_env_getadminsessionttlsec",
-      "label": "getAdminSessionTtlSec()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "getadminsessionttlsec()",
-      "source_file": "src/lib/env.ts",
-      "source_location": "L46"
-    },
-    {
-      "id": "src_lib_env_getsessionsecret",
-      "label": "getSessionSecret()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "getsessionsecret()",
-      "source_file": "src/lib/env.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "src_lib_env_ishttpsrequest",
-      "label": "isHttpsRequest()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "ishttpsrequest()",
-      "source_file": "src/lib/env.ts",
-      "source_location": "L51"
-    },
-    {
       "id": "src_lib_env_nativeclientapienabled",
       "label": "nativeClientApiEnabled()",
       "_callable": true,
@@ -823,30 +727,6 @@
       "norm_label": "trustproxy()",
       "source_file": "src/lib/env.ts",
       "source_location": "L67"
-    },
-    {
-      "id": "src_lib_env_usesecurecookies",
-      "label": "useSecureCookies()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "usesecurecookies()",
-      "source_file": "src/lib/env.ts",
-      "source_location": "L59"
-    },
-    {
-      "id": "src_lib_ratelimit_getloginlimiter",
-      "label": "getLoginLimiter()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "getloginlimiter()",
-      "source_file": "src/lib/rateLimit.ts",
-      "source_location": "L115"
     },
     {
       "id": "src_lib_request_getclientip",
@@ -1437,12 +1317,60 @@
       "source_location": "L48"
     },
     {
+      "id": "src_app_admin_login_loginform_loginform",
+      "label": "LoginForm()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "loginform()",
+      "source_file": "src/app/admin/login/LoginForm.tsx",
+      "source_location": "L6"
+    },
+    {
+      "id": "src_app_admin_login_loginform_loginform_onsubmit",
+      "label": "onSubmit()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "onsubmit()",
+      "source_file": "src/app/admin/login/LoginForm.tsx",
+      "source_location": "L13"
+    },
+    {
+      "id": "src_app_admin_login_page_adminloginpage",
+      "label": "AdminLoginPage()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "adminloginpage()",
+      "source_file": "src/app/admin/login/page.tsx",
+      "source_location": "L7"
+    },
+    {
+      "id": "src_app_api_admin_login_route_post",
+      "label": "POST()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "post()",
+      "source_file": "src/app/api/admin/login/route.ts",
+      "source_location": "L9"
+    },
+    {
       "id": "src_app_api_admin_logout_route_post",
       "label": "POST()",
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "logout/route.ts",
+      "community_name": "adminAuth.ts",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "src/app/api/admin/logout/route.ts",
@@ -1454,11 +1382,131 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "logout/route.ts",
+      "community_name": "adminAuth.ts",
       "file_type": "code",
       "norm_label": "clearadmincookie()",
       "source_file": "src/lib/adminAuth.ts",
       "source_location": "L85"
+    },
+    {
+      "id": "src_lib_adminauth_encodeadminsession",
+      "label": "encodeAdminSession()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "encodeadminsession()",
+      "source_file": "src/lib/adminAuth.ts",
+      "source_location": "L15"
+    },
+    {
+      "id": "src_lib_adminauth_ensureadminseeded",
+      "label": "ensureAdminSeeded()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "ensureadminseeded()",
+      "source_file": "src/lib/adminAuth.ts",
+      "source_location": "L38"
+    },
+    {
+      "id": "src_lib_adminauth_getadmin",
+      "label": "getAdmin()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "getadmin()",
+      "source_file": "src/lib/adminAuth.ts",
+      "source_location": "L89"
+    },
+    {
+      "id": "src_lib_adminauth_setadmincookie",
+      "label": "setAdminCookie()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "setadmincookie()",
+      "source_file": "src/lib/adminAuth.ts",
+      "source_location": "L73"
+    },
+    {
+      "id": "src_lib_adminauth_verifyadmincredentials",
+      "label": "verifyAdminCredentials()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "verifyadmincredentials()",
+      "source_file": "src/lib/adminAuth.ts",
+      "source_location": "L67"
+    },
+    {
+      "id": "src_lib_env_getadminsessionttlsec",
+      "label": "getAdminSessionTtlSec()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "getadminsessionttlsec()",
+      "source_file": "src/lib/env.ts",
+      "source_location": "L46"
+    },
+    {
+      "id": "src_lib_env_getsessionsecret",
+      "label": "getSessionSecret()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "getsessionsecret()",
+      "source_file": "src/lib/env.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "src_lib_env_ishttpsrequest",
+      "label": "isHttpsRequest()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "ishttpsrequest()",
+      "source_file": "src/lib/env.ts",
+      "source_location": "L51"
+    },
+    {
+      "id": "src_lib_env_usesecurecookies",
+      "label": "useSecureCookies()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "usesecurecookies()",
+      "source_file": "src/lib/env.ts",
+      "source_location": "L59"
+    },
+    {
+      "id": "src_lib_ratelimit_getloginlimiter",
+      "label": "getLoginLimiter()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "getloginlimiter()",
+      "source_file": "src/lib/rateLimit.ts",
+      "source_location": "L115"
     },
     {
       "id": "src_app_not_found_notfound",
@@ -1495,6 +1543,102 @@
       "norm_label": "main()",
       "source_file": "prisma/seed.ts",
       "source_location": "L12"
+    },
+    {
+      "id": "scripts_e2e_check",
+      "label": "check()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "check()",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L24"
+    },
+    {
+      "id": "scripts_e2e_jar_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L38"
+    },
+    {
+      "id": "scripts_e2e_jar_header",
+      "label": ".header()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": ".header()",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L52"
+    },
+    {
+      "id": "scripts_e2e_jar_store",
+      "label": ".store()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": ".store()",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L41"
+    },
+    {
+      "id": "scripts_e2e_main",
+      "label": "main()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L80"
+    },
+    {
+      "id": "scripts_e2e_req",
+      "label": "req()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "req()",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L57"
+    },
+    {
+      "id": "scripts_e2e_waitforserver",
+      "label": "waitForServer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "waitforserver()",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L69"
+    },
+    {
+      "id": "scripts_make_pdf_makepdf",
+      "label": "makePdf()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "makepdf()",
+      "source_file": "scripts/make-pdf.mjs",
+      "source_location": "L5"
     },
     {
       "id": "src_app_admin_page_adminpage",
@@ -2265,102 +2409,6 @@
       "source_location": "L4"
     },
     {
-      "id": "scripts_e2e_check",
-      "label": "check()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "check()",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L24"
-    },
-    {
-      "id": "scripts_e2e_jar_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L38"
-    },
-    {
-      "id": "scripts_e2e_jar_header",
-      "label": ".header()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": ".header()",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L52"
-    },
-    {
-      "id": "scripts_e2e_jar_store",
-      "label": ".store()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": ".store()",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L41"
-    },
-    {
-      "id": "scripts_e2e_main",
-      "label": "main()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L80"
-    },
-    {
-      "id": "scripts_e2e_req",
-      "label": "req()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "req()",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L57"
-    },
-    {
-      "id": "scripts_e2e_waitforserver",
-      "label": "waitForServer()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "waitforserver()",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L69"
-    },
-    {
-      "id": "scripts_make_pdf_makepdf",
-      "label": "makePdf()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "makepdf()",
-      "source_file": "scripts/make-pdf.mjs",
-      "source_location": "L5"
-    },
-    {
       "id": "src_app_api_view_slug_page_n_route_get",
       "label": "GET()",
       "_callable": true,
@@ -2382,7 +2430,7 @@
       "file_type": "code",
       "norm_label": "applywatermark()",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L92"
+      "source_location": "L114"
     },
     {
       "id": "src_lib_pdf_encodewebp",
@@ -2394,7 +2442,19 @@
       "file_type": "code",
       "norm_label": "encodewebp()",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L154"
+      "source_location": "L177"
+    },
+    {
+      "id": "src_lib_pdf_ensurewatermarkfonts",
+      "label": "ensureWatermarkFonts()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 7,
+      "community_name": "[n]/route.ts",
+      "file_type": "code",
+      "norm_label": "ensurewatermarkfonts()",
+      "source_file": "src/lib/pdf.ts",
+      "source_location": "L21"
     },
     {
       "id": "src_lib_pdf_getpdfpagecount",
@@ -2406,7 +2466,7 @@
       "file_type": "code",
       "norm_label": "getpdfpagecount()",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L42"
+      "source_location": "L64"
     },
     {
       "id": "src_lib_pdf_loadpdfjs",
@@ -2418,7 +2478,7 @@
       "file_type": "code",
       "norm_label": "loadpdfjs()",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L13"
+      "source_location": "L35"
     },
     {
       "id": "src_lib_pdf_opendocument",
@@ -2430,7 +2490,7 @@
       "file_type": "code",
       "norm_label": "opendocument()",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L25"
+      "source_location": "L47"
     },
     {
       "id": "src_lib_pdf_pdfjsroot",
@@ -2442,7 +2502,7 @@
       "file_type": "code",
       "norm_label": "pdfjsroot()",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L9"
+      "source_location": "L12"
     },
     {
       "id": "src_lib_pdf_renderpdfpage",
@@ -2454,7 +2514,7 @@
       "file_type": "code",
       "norm_label": "renderpdfpage()",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L54"
+      "source_location": "L76"
     },
     {
       "id": "src_app_admin_admindashboard_admindashboard",
@@ -2613,54 +2673,6 @@
       "source_location": "L226"
     },
     {
-      "id": "src_app_admin_login_loginform_loginform",
-      "label": "LoginForm()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "AdminDashboard.tsx",
-      "file_type": "code",
-      "norm_label": "loginform()",
-      "source_file": "src/app/admin/login/LoginForm.tsx",
-      "source_location": "L6"
-    },
-    {
-      "id": "src_app_admin_login_loginform_loginform_onsubmit",
-      "label": "onSubmit()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "AdminDashboard.tsx",
-      "file_type": "code",
-      "norm_label": "onsubmit()",
-      "source_file": "src/app/admin/login/LoginForm.tsx",
-      "source_location": "L13"
-    },
-    {
-      "id": "src_app_admin_login_page_adminloginpage",
-      "label": "AdminLoginPage()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "AdminDashboard.tsx",
-      "file_type": "code",
-      "norm_label": "adminloginpage()",
-      "source_file": "src/app/admin/login/page.tsx",
-      "source_location": "L7"
-    },
-    {
-      "id": "src_lib_adminauth_getadmin",
-      "label": "getAdmin()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "AdminDashboard.tsx",
-      "file_type": "code",
-      "norm_label": "getadmin()",
-      "source_file": "src/lib/adminAuth.ts",
-      "source_location": "L89"
-    },
-    {
       "id": "src_lib_totp_assertduration",
       "label": "assertDuration()",
       "_callable": true,
@@ -2769,39 +2781,6 @@
       "source_location": "L15"
     },
     {
-      "id": "src_app_api_admin_login_route",
-      "label": "login/route.ts",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "login/route.ts",
-      "source_file": "src/app/api/admin/login/route.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_api_admin_login_route_dynamic",
-      "label": "dynamic",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "dynamic",
-      "source_file": "src/app/api/admin/login/route.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "src_app_api_admin_login_route_runtime",
-      "label": "runtime",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "runtime",
-      "source_file": "src/app/api/admin/login/route.ts",
-      "source_location": "L6"
-    },
-    {
       "id": "src_app_api_view_slug_session_route",
       "label": "session/route.ts",
       "_origin": "ast",
@@ -2890,28 +2869,6 @@
       "source_location": "L10"
     },
     {
-      "id": "src_lib_adminauth",
-      "label": "adminAuth.ts",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "adminauth.ts",
-      "source_file": "src/lib/adminAuth.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_lib_adminauth_admin_cookie",
-      "label": "ADMIN_COOKIE",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "admin_cookie",
-      "source_file": "src/lib/adminAuth.ts",
-      "source_location": "L8"
-    },
-    {
       "id": "src_lib_crypto",
       "label": "crypto.ts",
       "_origin": "ast",
@@ -2920,17 +2877,6 @@
       "file_type": "code",
       "norm_label": "crypto.ts",
       "source_file": "src/lib/crypto.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_lib_env",
-      "label": "env.ts",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "viewerSession.ts",
-      "file_type": "code",
-      "norm_label": "env.ts",
-      "source_file": "src/lib/env.ts",
       "source_location": "L1"
     },
     {
@@ -2976,6 +2922,39 @@
       "norm_label": "native_client_header",
       "source_file": "src/lib/viewerSessionPolicy.ts",
       "source_location": "L82"
+    },
+    {
+      "id": "tests_mobilepolicyroutes_test",
+      "label": "mobilePolicyRoutes.test.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "viewerSession.ts",
+      "file_type": "code",
+      "norm_label": "mobilepolicyroutes.test.ts",
+      "source_file": "tests/mobilePolicyRoutes.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "tests_mobilepolicyroutes_test_sample_pdf",
+      "label": "SAMPLE_PDF",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "viewerSession.ts",
+      "file_type": "code",
+      "norm_label": "sample_pdf",
+      "source_file": "tests/mobilePolicyRoutes.test.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "tests_mobilepolicyroutes_test_state",
+      "label": "state",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "viewerSession.ts",
+      "file_type": "code",
+      "norm_label": "state",
+      "source_file": "tests/mobilePolicyRoutes.test.ts",
+      "source_location": "L28"
     },
     {
       "id": "tests_session_test",
@@ -3275,11 +3254,77 @@
       "source_location": "L18"
     },
     {
+      "id": "src_app_admin_login_loginform",
+      "label": "LoginForm.tsx",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "loginform.tsx",
+      "source_file": "src/app/admin/login/LoginForm.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_admin_login_page",
+      "label": "login/page.tsx",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "login/page.tsx",
+      "source_file": "src/app/admin/login/page.tsx",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_admin_login_page_dynamic",
+      "label": "dynamic",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "dynamic",
+      "source_file": "src/app/admin/login/page.tsx",
+      "source_location": "L5"
+    },
+    {
+      "id": "src_app_api_admin_login_route",
+      "label": "login/route.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "login/route.ts",
+      "source_file": "src/app/api/admin/login/route.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_app_api_admin_login_route_dynamic",
+      "label": "dynamic",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "dynamic",
+      "source_file": "src/app/api/admin/login/route.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "src_app_api_admin_login_route_runtime",
+      "label": "runtime",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "runtime",
+      "source_file": "src/app/api/admin/login/route.ts",
+      "source_location": "L6"
+    },
+    {
       "id": "src_app_api_admin_logout_route",
       "label": "logout/route.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "logout/route.ts",
+      "community_name": "adminAuth.ts",
       "file_type": "code",
       "norm_label": "logout/route.ts",
       "source_file": "src/app/api/admin/logout/route.ts",
@@ -3290,11 +3335,55 @@
       "label": "runtime",
       "_origin": "ast",
       "community": 13,
-      "community_name": "logout/route.ts",
+      "community_name": "adminAuth.ts",
       "file_type": "code",
       "norm_label": "runtime",
       "source_file": "src/app/api/admin/logout/route.ts",
       "source_location": "L4"
+    },
+    {
+      "id": "src_lib_adminauth",
+      "label": "adminAuth.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "adminauth.ts",
+      "source_file": "src/lib/adminAuth.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_adminauth_admin_cookie",
+      "label": "ADMIN_COOKIE",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "admin_cookie",
+      "source_file": "src/lib/adminAuth.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "src_lib_env",
+      "label": "env.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "code",
+      "norm_label": "env.ts",
+      "source_file": "src/lib/env.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_react",
+      "label": "react",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "adminAuth.ts",
+      "file_type": "concept",
+      "norm_label": "react",
+      "source_file": "package.json",
+      "source_location": "L24"
     },
     {
       "id": "src_app_not_found",
@@ -3757,6 +3846,72 @@
       "norm_label": "@prisma/client",
       "source_file": "package.json",
       "source_location": "L20"
+    },
+    {
+      "id": "node_fs",
+      "label": "node:fs",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "confidence": "EXTRACTED",
+      "file_type": "code",
+      "norm_label": "node:fs",
+      "source_file": "node:fs"
+    },
+    {
+      "id": "scripts_e2e",
+      "label": "e2e.mjs",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "e2e.mjs",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L1"
+    },
+    {
+      "id": "scripts_e2e_failures",
+      "label": "failures",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "failures",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L22"
+    },
+    {
+      "id": "scripts_e2e_out",
+      "label": "OUT",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "out",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L17"
+    },
+    {
+      "id": "scripts_e2e_port",
+      "label": "PORT",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "port",
+      "source_file": "scripts/e2e.mjs",
+      "source_location": "L15"
+    },
+    {
+      "id": "scripts_make_pdf",
+      "label": "make-pdf.mjs",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "e2e.mjs",
+      "file_type": "code",
+      "norm_label": "make-pdf.mjs",
+      "source_file": "scripts/make-pdf.mjs",
+      "source_location": "L1"
     },
     {
       "id": "src_app_admin_page",
@@ -4419,17 +4574,6 @@
       "source_location": "L19"
     },
     {
-      "id": "node_fs",
-      "label": "node:fs",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "confidence": "EXTRACTED",
-      "file_type": "code",
-      "norm_label": "node:fs",
-      "source_file": "node:fs"
-    },
-    {
       "id": "pdf_mjs",
       "label": "pdfjs-dist/legacy/build/pdf.mjs",
       "_origin": "ast",
@@ -4439,61 +4583,6 @@
       "file_type": "code",
       "norm_label": "pdfjs-dist/legacy/build/pdf.mjs",
       "source_file": "pdfjs-dist/legacy/build/pdf.mjs"
-    },
-    {
-      "id": "scripts_e2e",
-      "label": "e2e.mjs",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "e2e.mjs",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L1"
-    },
-    {
-      "id": "scripts_e2e_failures",
-      "label": "failures",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "failures",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L22"
-    },
-    {
-      "id": "scripts_e2e_out",
-      "label": "OUT",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "out",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L17"
-    },
-    {
-      "id": "scripts_e2e_port",
-      "label": "PORT",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "port",
-      "source_file": "scripts/e2e.mjs",
-      "source_location": "L15"
-    },
-    {
-      "id": "scripts_make_pdf",
-      "label": "make-pdf.mjs",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "make-pdf.mjs",
-      "source_file": "scripts/make-pdf.mjs",
-      "source_location": "L1"
     },
     {
       "id": "src_app_api_view_slug_page_n_route",
@@ -4562,39 +4651,6 @@
       "source_location": "L1"
     },
     {
-      "id": "tests_mobilepolicyroutes_test",
-      "label": "mobilePolicyRoutes.test.ts",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "mobilepolicyroutes.test.ts",
-      "source_file": "tests/mobilePolicyRoutes.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "tests_mobilepolicyroutes_test_sample_pdf",
-      "label": "SAMPLE_PDF",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "sample_pdf",
-      "source_file": "tests/mobilePolicyRoutes.test.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "tests_mobilepolicyroutes_test_state",
-      "label": "state",
-      "_origin": "ast",
-      "community": 7,
-      "community_name": "[n]/route.ts",
-      "file_type": "code",
-      "norm_label": "state",
-      "source_file": "tests/mobilePolicyRoutes.test.ts",
-      "source_location": "L28"
-    },
-    {
       "id": "tests_pdf_test",
       "label": "pdf.test.ts",
       "_origin": "ast",
@@ -4648,50 +4704,6 @@
       "norm_label": "session_presets",
       "source_file": "src/app/admin/AdminDashboard.tsx",
       "source_location": "L17"
-    },
-    {
-      "id": "src_app_admin_login_loginform",
-      "label": "LoginForm.tsx",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "AdminDashboard.tsx",
-      "file_type": "code",
-      "norm_label": "loginform.tsx",
-      "source_file": "src/app/admin/login/LoginForm.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_admin_login_page",
-      "label": "login/page.tsx",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "AdminDashboard.tsx",
-      "file_type": "code",
-      "norm_label": "login/page.tsx",
-      "source_file": "src/app/admin/login/page.tsx",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_app_admin_login_page_dynamic",
-      "label": "dynamic",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "AdminDashboard.tsx",
-      "file_type": "code",
-      "norm_label": "dynamic",
-      "source_file": "src/app/admin/login/page.tsx",
-      "source_location": "L5"
-    },
-    {
-      "id": "ref_react",
-      "label": "react",
-      "_origin": "ast",
-      "community": 8,
-      "community_name": "AdminDashboard.tsx",
-      "file_type": "concept",
-      "norm_label": "react",
-      "source_file": "package.json",
-      "source_location": "L24"
     },
     {
       "id": "src_lib_totp",
@@ -6820,6 +6832,30 @@
       "weight": 1.0
     },
     {
+      "source": "src_lib_pdf_applywatermark",
+      "target": "src_lib_pdf_ensurewatermarkfonts",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/pdf.ts",
+      "source_location": "L115",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_pdf_ensurewatermarkfonts",
+      "target": "src_lib_pdf_pdfjsroot",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/lib/pdf.ts",
+      "source_location": "L23",
+      "weight": 1.0
+    },
+    {
       "source": "src_lib_pdf_getpdfpagecount",
       "target": "src_lib_pdf_opendocument",
       "relation": "calls",
@@ -6828,7 +6864,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L43",
+      "source_location": "L65",
       "weight": 1.0
     },
     {
@@ -6840,7 +6876,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L17",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
@@ -6852,7 +6888,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L26",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
@@ -6864,7 +6900,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L28",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -6876,7 +6912,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L55",
+      "source_location": "L77",
       "weight": 1.0
     },
     {
@@ -9390,6 +9426,18 @@
     {
       "source": "tests_pdf_test",
       "target": "src_lib_pdf_encodewebp",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "tests/pdf.test.ts",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "tests_pdf_test",
+      "target": "src_lib_pdf_ensurewatermarkfonts",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -13138,13 +13186,24 @@
     },
     {
       "source": "src_lib_pdf",
-      "target": "src_lib_pdf_loadpdfjs",
+      "target": "src_lib_pdf_applywatermark",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L13",
+      "source_location": "L114",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_pdf",
+      "target": "src_lib_pdf_pdfjsroot",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/pdf.ts",
+      "source_location": "L12",
       "weight": 1.0
     },
     {
@@ -13155,7 +13214,29 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L154",
+      "source_location": "L177",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_pdf",
+      "target": "src_lib_pdf_ensurewatermarkfonts",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/pdf.ts",
+      "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_pdf",
+      "target": "src_lib_pdf_loadpdfjs",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/pdf.ts",
+      "source_location": "L35",
       "weight": 1.0
     },
     {
@@ -13166,18 +13247,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L25",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_pdf",
-      "target": "src_lib_pdf_getpdfpagecount",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/lib/pdf.ts",
-      "source_location": "L42",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -13193,13 +13263,24 @@
     },
     {
       "source": "src_lib_pdf",
+      "target": "src_lib_pdf_getpdfpagecount",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/pdf.ts",
+      "source_location": "L64",
+      "weight": 1.0
+    },
+    {
+      "source": "src_lib_pdf",
       "target": "src_lib_pdf_renderpdfpage",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L54",
+      "source_location": "L76",
       "weight": 1.0
     },
     {
@@ -13210,29 +13291,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/pdf.ts",
-      "source_location": "L77",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_pdf",
-      "target": "src_lib_pdf_pdfjsroot",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/lib/pdf.ts",
-      "source_location": "L9",
-      "weight": 1.0
-    },
-    {
-      "source": "src_lib_pdf",
-      "target": "src_lib_pdf_applywatermark",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/lib/pdf.ts",
-      "source_location": "L92",
+      "source_location": "L99",
       "weight": 1.0
     },
     {
@@ -15680,5 +15739,5 @@
       "source_file": "README.md"
     }
   ],
-  "built_at_commit": "aa06518e055c3fde61a6a9e447a54e816391248a"
+  "built_at_commit": "f435fac721cba71c6dc61ebba2a0eb9131ebb6ad"
 }

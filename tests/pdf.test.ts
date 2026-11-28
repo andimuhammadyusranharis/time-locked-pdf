@@ -2,7 +2,7 @@ import { createCanvas } from "@napi-rs/canvas";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error - plain JS helper without types
 import { makePdf } from "../scripts/make-pdf.mjs";
-import { applyWatermark, encodeWebp, getPdfPageCount, renderPdfPage } from "@/lib/pdf";
+import { applyWatermark, encodeWebp, ensureWatermarkFonts, getPdfPageCount, renderPdfPage } from "@/lib/pdf";
 
 describe("server-side PDF rendering + tiled forensic watermark", () => {
   const pdf: Buffer = makePdf(2);
@@ -28,6 +28,10 @@ describe("server-side PDF rendering + tiled forensic watermark", () => {
     expect(webp.subarray(0, 4).toString("latin1")).toBe("RIFF");
     expect(webp.subarray(8, 12).toString("latin1")).toBe("WEBP");
   }, 30_000);
+
+  it("registers bundled LiberationSans font so watermarks render on fontless Linux containers (Vercel)", () => {
+    expect(ensureWatermarkFonts()).toBe("TLPSans");
+  });
 
   it("stamps repeating diagonal grid across every quadrant of a blank page", () => {
     const w = 1000;

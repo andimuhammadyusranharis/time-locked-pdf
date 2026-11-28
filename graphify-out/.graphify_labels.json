@@ -12,7 +12,7 @@
   "10": "scripts",
   "11": "next.config.ts",
   "12": "storage.ts",
-  "13": "logout/route.ts",
+  "13": "adminAuth.ts",
   "14": "Graphify Usage Rules",
   "15": "Not Found Page",
   "16": "Home Page",
@@ -21,5 +21,6 @@
   "19": "devDependencies",
   "20": "db-push-if-configured.mjs",
   "21": "dependencies",
-  "22": "@prisma/client"
+  "22": "@prisma/client",
+  "23": "e2e.mjs"
 }

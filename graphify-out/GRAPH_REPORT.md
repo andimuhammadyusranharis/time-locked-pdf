@@ -1,16 +1,16 @@
 # Graph Report - time-locked-pdf  (2026-11-28)
 
 ## Corpus Check
-- 52 files · ~25,162 words
+- 52 files · ~25,277 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 455 nodes · 874 edges · 23 communities (17 shown, 2 thin omitted)
+- 456 nodes · 878 edges · 24 communities (18 shown, 2 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `aa06518e`
+- Built from commit: `f435fac7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,12 +28,13 @@
 - scripts
 - next.config.ts
 - storage.ts
-- logout/route.ts
+- adminAuth.ts
 - Graphify Usage Rules
 - devDependencies
 - db-push-if-configured.mjs
 - dependencies
 - @prisma/client
+- e2e.mjs
 
 ## God Nodes (most connected - your core abstractions)
 1. `getStorage()` - 16 edges
@@ -67,11 +68,11 @@
 - **Rotating Password Security Mechanisms** — prd_time_locked_pdf_hmac_time_step_derivation, prd_time_locked_pdf_grace_period, prd_time_locked_pdf_brute_force_protection, prd_time_locked_pdf_constant_time_comparison [INFERRED 0.85]
 - **Viewer Unlock & Page Streaming Flow** — prd_time_locked_pdf_password_gate, readme_rotating_password_engine, readme_sliding_window_rate_limiter, readme_device_bound_viewer_sessions, readme_page_stream_endpoint [INFERRED 0.85]
 
-## Communities (23 total, 2 thin omitted)
+## Communities (24 total, 2 thin omitted)
 
 ### Community 0 - "viewerSession.ts"
-Cohesion: 0.09
-Nodes (54): dynamic, POST(), runtime, Ctx, DELETE(), dynamic, GET(), NO_STORE (+46 more)
+Cohesion: 0.11
+Nodes (42): Ctx, DELETE(), dynamic, GET(), NO_STORE, runtime, dynamic, NO_STORE (+34 more)
 
 ### Community 1 - "Product Requirements (PRD)"
 Cohesion: 0.05
@@ -98,12 +99,12 @@ Cohesion: 0.11
 Nodes (18): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+10 more)
 
 ### Community 7 - "[n]/route.ts"
-Cohesion: 0.09
-Nodes (27): @napi-rs/canvas, check(), failures, Jar, main(), OUT, PORT, req() (+19 more)
+Cohesion: 0.20
+Nodes (16): @napi-rs/canvas, dynamic, GET(), maxDuration, NO_STORE, runtime, applyWatermark(), encodeWebp() (+8 more)
 
 ### Community 8 - "AdminDashboard.tsx"
-Cohesion: 0.10
-Nodes (17): react, AdminDashboard(), CodeInfo, copyText(), DocumentCard(), remove(), DurationPicker(), fmtBytes() (+9 more)
+Cohesion: 0.15
+Nodes (12): AdminDashboard(), CodeInfo, copyText(), DocumentCard(), remove(), DurationPicker(), fmtBytes(), fmtDuration() (+4 more)
 
 ### Community 9 - "totp.ts"
 Cohesion: 0.27
@@ -121,9 +122,9 @@ Nodes (5): nextConfig, pdfjsTracedAssets, securityHeaders, next, metadata
 Cohesion: 0.09
 Nodes (23): getStorageBackend(), getStorageDir(), getStorageEncryptionKey(), assertUuid(), DatabaseFileStorage, decryptPdfParts(), deriveStorageKey(), encodeRfc3986() (+15 more)
 
-### Community 13 - "logout/route.ts"
-Cohesion: 0.67
-Nodes (3): POST(), runtime, clearAdminCookie()
+### Community 13 - "adminAuth.ts"
+Cohesion: 0.11
+Nodes (23): react, LoginForm(), AdminLoginPage(), dynamic, dynamic, POST(), runtime, POST() (+15 more)
 
 ### Community 19 - "devDependencies"
 Cohesion: 0.20
@@ -137,6 +138,10 @@ Nodes (8): dependencies, bcryptjs, @napi-rs/canvas, next, pdfjs-dist, @prisma/cl
 Cohesion: 0.40
 Nodes (3): prisma, bcryptjs, @prisma/client
 
+### Community 23 - "e2e.mjs"
+Cohesion: 0.21
+Nodes (9): check(), failures, Jar, main(), OUT, PORT, req(), waitForServer() (+1 more)
+
 ## Knowledge Gaps
 - **147 isolated node(s):** `securityHeaders`, `pdfjsTracedAssets`, `nextConfig`, `name`, `version` (+142 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 186 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
@@ -146,15 +151,15 @@ Nodes (3): prisma, bcryptjs, @prisma/client
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `Auth & Rate Limiting` to `viewerSession.ts`, `package.json`, `documents/route.ts`, `ViewerClient.tsx`, `[n]/route.ts`, `totp.ts`, `storage.ts`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
-- **Why does `prisma` connect `documents/route.ts` to `viewerSession.ts`, `storage.ts`, `[n]/route.ts`?**
+  _High betweenness centrality (0.135) - this node is a cross-community bridge._
+- **Why does `prisma` connect `documents/route.ts` to `viewerSession.ts`, `storage.ts`, `adminAuth.ts`, `[n]/route.ts`?**
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
-- **Why does `react` connect `AdminDashboard.tsx` to `package.json`, `ViewerClient.tsx`?**
+- **Why does `react` connect `adminAuth.ts` to `AdminDashboard.tsx`, `package.json`, `ViewerClient.tsx`?**
   _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **What connects `securityHeaders`, `pdfjsTracedAssets`, `nextConfig` to the rest of the system?**
   _147 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `viewerSession.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.08928571428571429 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10775510204081633 - nodes in this community are weakly interconnected._
 - **Should `Product Requirements (PRD)` be split into smaller, more focused modules?**
   _Cohesion score 0.054693877551020405 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
