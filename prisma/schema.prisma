@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -27,6 +27,17 @@ model Document {
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
   sessions            ViewerSession[]
+}
+
+/// Encrypted PDF blob storage for serverless PostgreSQL deployments (e.g. Vercel + Neon)
+/// when an external S3/R2 bucket is not configured. Separated from `Document` so metadata
+/// queries never pull multi-megabyte PDF payloads into memory.
+model StoredFile {
+  fileUuid   String   @id
+  ciphertext Bytes
+  iv         Bytes
+  authTag    Bytes
+  createdAt  DateTime @default(now())
 }
 
 model ViewerSession {

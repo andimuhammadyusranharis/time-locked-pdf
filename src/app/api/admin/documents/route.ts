@@ -11,6 +11,7 @@ import { slugify, validateDocumentSettings, validatePdfUpload } from "@/lib/vali
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export async function GET() {
   const { response } = await requireAdminApi();

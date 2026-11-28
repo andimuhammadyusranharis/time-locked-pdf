@@ -19,8 +19,24 @@ export function getSessionSecret(): string {
 }
 
 export function getMaxUploadBytes(): number {
-  const mb = Number(process.env.MAX_UPLOAD_MB ?? 50);
-  return (Number.isFinite(mb) && mb > 0 ? mb : 50) * 1024 * 1024;
+  const raw = process.env.MAX_UPLOAD_MB;
+  // On Vercel serverless functions, request bodies cap at 4.5 MB unless overridden.
+  const defaultMb = process.env.VERCEL === "1" ? 4 : 50;
+  const mb = raw !== undefined && raw !== "" ? Number(raw) : defaultMb;
+  return (Number.isFinite(mb) && mb > 0 ? mb : defaultMb) * 1024 * 1024;
+}
+
+export type StorageBackendMode = "auto" | "db" | "s3" | "local";
+
+export function getStorageBackend(): StorageBackendMode {
+  const v = (process.env.STORAGE_BACKEND ?? "auto").trim().toLowerCase();
+  if (v === "db" || v === "s3" || v === "local") return v;
+  return "auto";
+}
+
+export function getStorageEncryptionKey(): string | null {
+  const k = process.env.STORAGE_ENCRYPTION_KEY?.trim();
+  return k && k.length >= 16 ? k : null;
 }
 
 export function getStorageDir(): string {
@@ -44,14 +60,12 @@ export function useSecureCookies(req?: { headers: Headers; url?: string }): bool
   const v = (process.env.SECURE_COOKIES ?? "auto").toLowerCase();
   if (v === "true") return true;
   if (v === "false") return false;
-  // In "auto" mode, enable Secure when the request actually arrived over HTTPS
-  // (avoids silently dropping cookies when testing `next start` on plain http://localhost).
   if (req) return isHttpsRequest(req);
   return process.env.NODE_ENV === "production";
 }
 
 export function trustProxy(): boolean {
-  return process.env.TRUST_PROXY === "true";
+  return process.env.TRUST_PROXY === "true" || process.env.VERCEL === "1";
 }
 
 /** Phase 2 hook: accept `X-TLP-Client: native` + `Authorization: Bearer` viewer sessions. */

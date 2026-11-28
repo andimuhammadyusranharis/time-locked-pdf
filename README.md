@@ -5,22 +5,33 @@ Viewers never receive the raw PDF — pages are rendered on the server to WebP i
 **dense repeating diagonal forensic watermark grid** (`Session ID`, `Viewer IP`, `Document Slug`, and
 `UTC Timestamp`), and painted onto an HTML `<canvas>` behind a focus/shortcut/idle privacy shield.
 
-100% free / open-source stack: Next.js (App Router, TypeScript) · Tailwind CSS · SQLite + Prisma ·
-`pdfjs-dist` + `@napi-rs/canvas` · Node `crypto` · `bcryptjs`.
+100% free / open-source stack: Next.js (App Router, TypeScript) · Tailwind CSS · PostgreSQL (Neon / Supabase) + Prisma ·
+`pdfjs-dist` + `@napi-rs/canvas` · Node `crypto` (`HMAC-SHA256`, `AES-256-GCM`) · `bcryptjs`.
 
 ---
 
-## Quick start
+## Quick start (Local or Vercel)
 
-Requirements: Node.js 20+ (tested on Node 24).
+Requirements: Node.js 20+ (tested on Node 24) and a PostgreSQL URL (e.g. a free [Neon](https://neon.tech) or [Supabase](https://supabase.com) database).
 
 ```bash
 npm install
 cp .env.example .env            # Windows: copy .env.example .env
-# edit .env: set SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
-npm run setup                   # creates the SQLite DB (prisma db push) and seeds the admin
+# edit .env: set DATABASE_URL (postgresql://...), SESSION_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+npm run setup                   # pushes Prisma schema and seeds the admin
 npm run dev                     # http://localhost:3000/admin
 ```
+
+### Deploy to Vercel (\$0 Free Tier)
+
+1. Import this repository in **Vercel** (`https://vercel.com/new`).
+2. Open **Storage → Create Database → Neon Serverless Postgres (Free)** and click **Connect** (injects `DATABASE_URL`).
+3. In **Settings → Environment Variables**, add:
+   - `SESSION_SECRET` (64-char random hex)
+   - `ADMIN_EMAIL` & `ADMIN_PASSWORD` (auto-seeded on first login)
+   - `TRUST_PROXY="true"` and `SECURE_COOKIES="true"`
+   - *(Optional)* `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` to store AES-256-GCM encrypted PDFs in a private Cloudflare R2 / S3 bucket instead of PostgreSQL `StoredFile`.
+4. Deploy — `npm run build` automatically runs `prisma generate && prisma db push && next build` and bundles `pdfjs-dist` fonts/CMaps via `outputFileTracingIncludes`.
 
 Generate a session secret:
 
