@@ -116,9 +116,15 @@ code    = base32(HMAC-SHA256(docSecret, counter as uint64 BE)[0..5])   // 8 char
   called immediately → drawn onto `<canvas>` (`ctx.drawImage`). Zero `<img>` tags or static image URLs in the DOM.
 - **Live Temporal Forensic Badge:** Ticking 1-second UTC timestamp + `SID` + `IP` + `slug` overlay on the viewer
   stage so screen recordings remain traceable to an exact second.
-- **Focus & Visibility Privacy Curtain:** `window` `blur`/`focus` and `document` `visibilitychange` immediately
-  wipe `<canvas>` pixels (`clearRect`) and cover the stage with `"Document hidden while window is inactive"`
-  (disrupting Snipping Tool / Alt-Tab / app-switching capture tools) until focus returns.
+- **Focus, Lifecycle & System-Gesture Privacy Curtain:** `window` `blur` / `pagehide` / `touchcancel` and
+  `document` `visibilitychange` / `freeze` **synchronously** wipe `<canvas>` pixels (`clearRect` +
+  `style.visibility = "hidden"`) and reveal the pre-mounted `[data-testid="privacy-curtain"]` (`style.display = "flex"`)
+  inside the native event handler with **zero React-render delay**; touch devices hold the curtain behind a
+  **"Tap to resume reading"** confirmation so mid-transition App/Tab Switcher animations cannot snapshot pages.
+- **Per-Document Mobile Web Restriction (`Document.allowMobileWeb`):** Because iOS Safari and Android Chrome do not
+  expose OS display locks (`FLAG_SECURE` / `sceneWillResignActive`), admins can toggle **Block mobile web** per
+  document in `/admin` to reject mobile browser User-Agents across `/verify`, `/session`, and `/page/[n]` while
+  still allowing desktop browsers and Phase 2 native secure apps.
 - **Inactivity Auto-Lock:** Configurable idle timer (`1m` / `2m` / `5m`, default `2m`) pauses viewing and
   requires server session re-verification to resume.
 - **Shortcut, Selection & Print Deterrents:** Blocks `contextmenu`, `dragstart`, `selectstart`, `copy`/`cut`, and

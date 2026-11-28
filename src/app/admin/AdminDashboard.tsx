@@ -202,6 +202,7 @@ function UploadCard({
   const [passwordDurationSec, setPasswordDurationSec] = useState(60);
   const [sessionDurationSec, setSessionDurationSec] = useState(1800);
   const [gracePeriodSec, setGracePeriodSec] = useState(10);
+  const [allowMobileWeb, setAllowMobileWeb] = useState(true);
   const [dragOver, setDragOver] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -232,6 +233,7 @@ function UploadCard({
     fd.append("passwordDurationSec", String(passwordDurationSec));
     fd.append("sessionDurationSec", String(sessionDurationSec));
     fd.append("gracePeriodSec", String(gracePeriodSec));
+    fd.append("allowMobileWeb", String(allowMobileWeb));
 
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/admin/documents");
@@ -340,6 +342,24 @@ function UploadCard({
             className="input"
           />
         </Field>
+
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
+          <label className="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={allowMobileWeb}
+              onChange={(e) => setAllowMobileWeb(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span>
+              <span className="font-medium text-slate-800">Allow mobile web browsers (iOS / Android)</span>
+              <span className="mt-0.5 block text-slate-500">
+                Mobile browsers lack OS display locks (<code>FLAG_SECURE</code> / <code>sceneWillResignActive</code>)
+                and may cache OS App-Switcher thumbnails. Uncheck for ultra-sensitive documents.
+              </span>
+            </span>
+          </label>
+        </div>
 
         {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
         {progress !== null && (
@@ -506,6 +526,14 @@ function DocumentCard({
                 Native-only
               </span>
             )}
+            {doc.allowWebViewer && !doc.allowMobileWeb && (
+              <span
+                className="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-700"
+                title="Mobile web browsers blocked to prevent iOS/Android App-Switcher thumbnail leakage."
+              >
+                Desktop-only web
+              </span>
+            )}
           </div>
           <p className="mt-0.5 text-xs text-slate-500">
             {doc.pageCount} page{doc.pageCount === 1 ? "" : "s"} · {fmtBytes(doc.fileSize)} · rotates every{" "}
@@ -642,6 +670,20 @@ function DocumentCard({
           {editing ? "Close settings" : "Settings"}
         </button>
         <button
+          disabled={busy || !doc.allowWebViewer}
+          data-testid="toggle-mobile-web"
+          title="Mobile web browsers cannot block OS App-Switcher/Recents thumbnails (unlike a Phase 2 FLAG_SECURE / sceneWillResignActive native app)."
+          onClick={() =>
+            patch(
+              { allowMobileWeb: !doc.allowMobileWeb },
+              doc.allowMobileWeb ? "Mobile web browsers blocked (desktop-only)" : "Mobile web browsers allowed",
+            )
+          }
+          className="rounded-lg border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:opacity-50"
+        >
+          {doc.allowMobileWeb ? "Block mobile web" : "Allow mobile web"}
+        </button>
+        <button
           disabled={busy}
           data-testid="toggle-web-viewer"
           title="Phase 2: restrict ultra-sensitive documents to the native secure viewer (OS-level capture blocking)."
@@ -686,6 +728,12 @@ function DocumentCard({
             if (await patch(form, "Settings saved")) setEditing(false);
           }}
         >
+          <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 sm:col-span-2">
+            <strong>Mobile App-Switcher Security Note:</strong> iOS Safari and Android Chrome do not expose OS display
+            protection (<code>FLAG_SECURE</code> / <code>sceneWillResignActive</code>), so the OS Recents switcher can
+            briefly snapshot tabs despite synchronous canvas wiping. Use <strong>Block mobile web</strong> for
+            high-sensitivity files until the Phase 2 native viewer is deployed.
+          </div>
           <div className="sm:col-span-2">
             <Field label="Title">
               <input

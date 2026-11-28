@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeSessionExpiry,
   evaluateViewerSession,
+  isMobileBrowserUserAgent,
   parseBearer,
   resolveClientType,
   viewerCookieName,
@@ -93,6 +94,51 @@ describe("Phase 2 native-client readiness hooks", () => {
     expect(parseBearer(new Headers({ Authorization: "Bearer abc.def" }))).toBe("abc.def");
     expect(parseBearer(new Headers({ Authorization: "Basic xyz" }))).toBeNull();
     expect(parseBearer(new Headers())).toBeNull();
+  });
+
+  it("detects iOS / Android mobile browsers and enforces allowMobileWeb=false while allowing desktop and native apps", () => {
+    const iphoneSafari =
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
+    const androidChrome =
+      "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
+    const ipadSafari =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1";
+    const winChrome =
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
+
+    expect(isMobileBrowserUserAgent(iphoneSafari)).toBe(true);
+    expect(isMobileBrowserUserAgent(androidChrome)).toBe(true);
+    expect(isMobileBrowserUserAgent(ipadSafari)).toBe(true);
+    expect(isMobileBrowserUserAgent(winChrome)).toBe(false);
+
+    const desktopOnlyDoc = { isActive: true, allowWebViewer: true, allowMobileWeb: false };
+    expect(
+      evaluateViewerSession(
+        { ...live, clientType: "web", ipAddress: "1.1.1.1", userAgent: iphoneSafari },
+        desktopOnlyDoc,
+        NOW,
+        { ip: "1.1.1.1", userAgent: iphoneSafari },
+      ),
+    ).toBe("mobile_web_disabled");
+
+    expect(
+      evaluateViewerSession(
+        { ...live, clientType: "web", ipAddress: "1.1.1.1", userAgent: winChrome },
+        desktopOnlyDoc,
+        NOW,
+        { ip: "1.1.1.1", userAgent: winChrome },
+      ),
+    ).toBe("valid");
+
+    // Native mobile app (Phase 2) uses OS FLAG_SECURE / sceneWillResignActive and remains allowed
+    expect(
+      evaluateViewerSession(
+        { ...live, clientType: "native", ipAddress: "1.1.1.1", userAgent: iphoneSafari },
+        desktopOnlyDoc,
+        NOW,
+        { ip: "1.1.1.1", userAgent: iphoneSafari },
+      ),
+    ).toBe("valid");
   });
 });
 

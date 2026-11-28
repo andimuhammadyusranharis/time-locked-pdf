@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const doc = await prisma.document.findUnique({
     where: { slug },
-    select: { title: true, isActive: true, allowWebViewer: true },
+    select: { title: true, isActive: true, allowWebViewer: true, allowMobileWeb: true },
   });
   const headers = { "Cache-Control": "no-store, no-cache, must-revalidate, private" };
   if (!doc) return NextResponse.json({ error: "Not found" }, { status: 404, headers });
@@ -25,6 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
       title: doc.title,
       isActive: doc.isActive,
       allowWebViewer: doc.allowWebViewer,
+      allowMobileWeb: doc.allowMobileWeb,
       nativeClientSupported: nativeClientApiEnabled(),
       auth: {
         web: "HttpOnly SameSite=Strict cookie set by POST verify",

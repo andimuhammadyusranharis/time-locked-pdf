@@ -1,5 +1,15 @@
 export type CurtainReason = "shortcut" | "inactive" | "idle" | null;
 
+export type InactiveTrigger =
+  | "blur"
+  | "visibilitychange"
+  | "pagehide"
+  | "freeze"
+  | "touchcancel"
+  | "focus"
+  | "pageshow"
+  | "resume";
+
 export interface CaptureKeyMatch {
   matched: boolean;
   isPrintScreen: boolean;
@@ -35,15 +45,26 @@ export function resolveCurtainReason(state: {
   now: number;
   captureCooldownUntil: number;
   windowInactive: boolean;
+  touchResumePending?: boolean;
   idleLocked: boolean;
 }): CurtainReason {
   if (state.captureCooldownUntil > state.now) return "shortcut";
-  if (state.windowInactive) return "inactive";
+  if (state.windowInactive || state.touchResumePending) return "inactive";
   if (state.idleLocked) return "idle";
   return null;
 }
 
-export interface Canvas2DTarget {
+export interface DomStyleTarget {
+  style?: {
+    visibility?: string;
+    opacity?: string;
+    display?: string;
+  };
+  setAttribute?(name: string, value: string): void;
+  removeAttribute?(name: string): void;
+}
+
+export interface Canvas2DTarget extends DomStyleTarget {
   width: number;
   height: number;
   getContext(contextId: "2d"): {
@@ -53,9 +74,10 @@ export interface Canvas2DTarget {
 }
 
 /**
- * Synchronize visible `<canvas>` pixels with the current curtain state:
- * immediately wipes framebuffer (`clearRect`) whenever obscured, and repaints
- * from the closure-held offscreen buffer when unobstructed.
+ * Synchronously update `<canvas>` pixels AND inline visibility styles with zero React render delay:
+ * - When `obscured` (or no `source`), immediately wipes the framebuffer (`clearRect`) and sets
+ *   `canvas.style.visibility = "hidden"` / `opacity = "0"`.
+ * - When unobstructed, repaints from the closure-held offscreen buffer and restores visibility.
  */
 export function syncCanvasFramebuffer(
   canvas: Canvas2DTarget | null,
@@ -67,6 +89,10 @@ export function syncCanvasFramebuffer(
   if (!ctx) return "noop";
   if (obscured || !source) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (canvas.style) {
+      canvas.style.visibility = "hidden";
+      canvas.style.opacity = "0";
+    }
     return "cleared";
   }
   if (canvas.width !== source.width || canvas.height !== source.height) {
@@ -75,31 +101,128 @@ export function syncCanvasFramebuffer(
   }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(source, 0, 0);
+  if (canvas.style) {
+    canvas.style.visibility = "visible";
+    canvas.style.opacity = "1";
+  }
   return "drawn";
 }
 
-export interface EventSubscribable {
-  addEventListener(type: string, listener: () => void): unknown;
-  removeEventListener(type: string, listener: () => void): unknown;
+/**
+ * Zero-React-latency DOM shield controller: synchronously wipes/repaints `<canvas>` and toggles
+ * a pre-mounted `[data-testid="privacy-curtain"]` element (`style.display = "flex" | "none"`)
+ * inside the native browser event handler before the OS app/tab switcher can snapshot the page.
+ */
+export function syncPrivacyShieldDom(
+  canvas: Canvas2DTarget | null,
+  source: { width: number; height: number } | null,
+  curtainEl: DomStyleTarget | null,
+  reason: CurtainReason,
+): "cleared" | "drawn" | "noop" {
+  const obscured = reason !== null;
+  if (curtainEl) {
+    if (obscured) {
+      if (curtainEl.style) curtainEl.style.display = "flex";
+      curtainEl.setAttribute?.("data-reason", reason);
+      curtainEl.setAttribute?.("data-active", "true");
+      curtainEl.removeAttribute?.("aria-hidden");
+    } else {
+      if (curtainEl.style) curtainEl.style.display = "none";
+      curtainEl.removeAttribute?.("data-reason");
+      curtainEl.setAttribute?.("data-active", "false");
+      curtainEl.setAttribute?.("aria-hidden", "true");
+    }
+  }
+  return syncCanvasFramebuffer(canvas, source, obscured);
 }
 
-/** Attach focus, blur, and visibilitychange listeners that keep `onInactiveChange` synchronized. */
+export interface EventSubscribable {
+  addEventListener(type: string, listener: () => void, options?: boolean | AddEventListenerOptions): unknown;
+  removeEventListener(type: string, listener: () => void, options?: boolean | EventListenerOptions): unknown;
+}
+
+export interface FocusGuardDocument extends EventSubscribable {
+  readonly hidden?: boolean;
+  readonly visibilityState?: string;
+  hasFocus?(): boolean;
+}
+
+export interface FocusGuardOptions {
+  /**
+   * Optional gate for `touchcancel`: return `true` when the user is mid-scroll so incidental
+   * touch stream handoffs during momentum scrolling do not cause false lockouts.
+   */
+  isScrollingRecently?: () => boolean;
+}
+
+function isDocHiddenOrUnfocused(doc: FocusGuardDocument): boolean {
+  if (doc.hidden || doc.visibilityState === "hidden") return true;
+  if (typeof doc.hasFocus === "function" && !doc.hasFocus()) return true;
+  return false;
+}
+
+/**
+ * Attach desktop + mobile lifecycle & system-gesture listeners:
+ * - `blur`, `pagehide` (window) and `visibilitychange`, `freeze` (document) -> immediately obscure.
+ * - `touchcancel` (window) -> immediately obscure when an iOS/Android system gesture (App Switcher
+ *   home-bar swipe, Control Center, incoming call) cancels an active touch outside normal scrolling.
+ * - `focus`, `pageshow` (window) and `resume` (document) -> restore only when visible AND focused.
+ */
 export function bindFocusVisibilityGuard(
   win: EventSubscribable,
-  doc: EventSubscribable & { readonly hidden?: boolean },
-  onInactiveChange: (inactive: boolean) => void,
+  doc: FocusGuardDocument,
+  onInactiveChange: (inactive: boolean, trigger: InactiveTrigger) => void,
+  options?: FocusGuardOptions,
 ): () => void {
-  const onBlur = () => onInactiveChange(true);
-  const onFocus = () => {
-    if (!doc.hidden) onInactiveChange(false);
+  const onBlur = () => onInactiveChange(true, "blur");
+  const onPageHide = () => onInactiveChange(true, "pagehide");
+  const onFreeze = () => onInactiveChange(true, "freeze");
+  const onTouchCancel = () => {
+    if (options?.isScrollingRecently?.()) return;
+    onInactiveChange(true, "touchcancel");
   };
-  const onVisibility = () => onInactiveChange(Boolean(doc.hidden));
+  const onFocus = () => {
+    if (!doc.hidden && doc.visibilityState !== "hidden") {
+      if (typeof doc.hasFocus === "function" && !doc.hasFocus()) {
+        onInactiveChange(true, "focus");
+        return;
+      }
+      onInactiveChange(false, "focus");
+    }
+  };
+  const onPageShow = () => {
+    onInactiveChange(isDocHiddenOrUnfocused(doc), "pageshow");
+  };
+  const onResume = () => {
+    onInactiveChange(isDocHiddenOrUnfocused(doc), "resume");
+  };
+  const onVisibility = () => {
+    if (doc.hidden || doc.visibilityState === "hidden") {
+      onInactiveChange(true, "visibilitychange");
+    } else if (typeof doc.hasFocus === "function" && !doc.hasFocus()) {
+      onInactiveChange(true, "visibilitychange");
+    } else {
+      onInactiveChange(false, "visibilitychange");
+    }
+  };
+
   win.addEventListener("blur", onBlur);
   win.addEventListener("focus", onFocus);
+  win.addEventListener("pagehide", onPageHide);
+  win.addEventListener("pageshow", onPageShow);
+  win.addEventListener("touchcancel", onTouchCancel);
   doc.addEventListener("visibilitychange", onVisibility);
+  doc.addEventListener("freeze", onFreeze);
+  doc.addEventListener("resume", onResume);
+
   return () => {
     win.removeEventListener("blur", onBlur);
     win.removeEventListener("focus", onFocus);
+    win.removeEventListener("pagehide", onPageHide);
+    win.removeEventListener("pageshow", onPageShow);
+    win.removeEventListener("touchcancel", onTouchCancel);
     doc.removeEventListener("visibilitychange", onVisibility);
+    doc.removeEventListener("freeze", onFreeze);
+    doc.removeEventListener("resume", onResume);
   };
 }

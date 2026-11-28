@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
     passwordDurationSec: form.get("passwordDurationSec") ?? DEFAULT_PASSWORD_DURATION_SEC,
     sessionDurationSec: form.get("sessionDurationSec") ?? 1800,
     gracePeriodSec: form.get("gracePeriodSec") ?? DEFAULT_GRACE_PERIOD_SEC,
+    allowMobileWeb: form.get("allowMobileWeb") ?? true,
   });
   if (!settings.ok) return NextResponse.json({ error: settings.error }, { status: 400 });
 
@@ -78,6 +79,7 @@ export async function POST(req: NextRequest) {
         passwordDurationSec: v.passwordDurationSec!,
         sessionDurationSec: v.sessionDurationSec!,
         gracePeriodSec: v.gracePeriodSec!,
+        allowMobileWeb: v.allowMobileWeb ?? true,
       },
     });
     return NextResponse.json({ document: toAdminDTO(doc) }, { status: 201 });

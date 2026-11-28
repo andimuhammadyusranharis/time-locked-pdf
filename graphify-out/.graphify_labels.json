@@ -9,8 +9,8 @@
   "7": "[n]/route.ts",
   "8": "AdminDashboard.tsx",
   "9": "totp.ts",
-  "10": "E2E Test Scripts",
-  "11": "[slug]/page.tsx",
+  "10": "scripts",
+  "11": "next.config.ts",
   "12": "storage.ts",
   "13": "logout/route.ts",
   "14": "Graphify Usage Rules",
@@ -19,5 +19,7 @@
   "17": "PostCSS Config",
   "18": "Vitest Config",
   "19": "devDependencies",
-  "20": "db-push-if-configured.mjs"
+  "20": "db-push-if-configured.mjs",
+  "21": "dependencies",
+  "22": "@prisma/client"
 }

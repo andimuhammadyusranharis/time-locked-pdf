@@ -5,10 +5,12 @@ import {
   bindFocusVisibilityGuard,
   isCaptureOrRestrictedKey,
   resolveCurtainReason,
-  syncCanvasFramebuffer,
+  syncPrivacyShieldDom,
+  type CurtainReason,
 } from "@/lib/antiCapture";
+import { isMobileBrowserUserAgent } from "@/lib/viewerSessionPolicy";
 
-type Phase = "checking" | "locked" | "reading" | "unavailable" | "native_required";
+type Phase = "checking" | "locked" | "reading" | "unavailable" | "native_required" | "mobile_blocked";
 
 interface SessionInfo {
   expiresAt: number; // server ms
@@ -38,26 +40,52 @@ function fmtUtcSecond(ms: number): string {
   return new Date(ms).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
 }
 
+/** Detect mobile/tablet browsers including iPadOS Safari in "Request Desktop Website" mode. */
+function detectClientMobileOrTabletBrowser(): boolean {
+  if (typeof navigator === "undefined") return false;
+  if (isMobileBrowserUserAgent(navigator.userAgent)) return true;
+  // iPadOS 13+ desktop-class UA reports "Macintosh" with multi-touch hardware
+  return /Macintosh/i.test(navigator.userAgent) && (navigator.maxTouchPoints ?? 0) > 1;
+}
+
+function detectTouchCapableDevice(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  if ((navigator.maxTouchPoints ?? 0) > 0) return true;
+  return Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+}
+
 export default function ViewerClient({
   slug,
   title,
   description,
   isActive,
   allowWebViewer = true,
+  allowMobileWeb = true,
+  initialIsMobileBrowser = false,
 }: {
   slug: string;
   title: string;
   description: string | null;
   isActive: boolean;
   allowWebViewer?: boolean;
+  allowMobileWeb?: boolean;
+  initialIsMobileBrowser?: boolean;
 }) {
-  const [phase, setPhase] = useState<Phase>(
-    !isActive ? "unavailable" : !allowWebViewer ? "native_required" : "checking",
-  );
+  const [phase, setPhase] = useState<Phase>(() => {
+    if (!isActive) return "unavailable";
+    if (!allowWebViewer) return "native_required";
+    if (!allowMobileWeb && initialIsMobileBrowser) return "mobile_blocked";
+    return "checking";
+  });
   const [session, setSession] = useState<SessionInfo | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const checkSession = useCallback(async () => {
+    if (!allowMobileWeb && detectClientMobileOrTabletBrowser()) {
+      setSession(null);
+      setPhase("mobile_blocked");
+      return false;
+    }
     try {
       const t0 = Date.now();
       const res = await fetch(`/api/view/${slug}/session`, { cache: "no-store", credentials: "same-origin" });
@@ -79,6 +107,8 @@ export default function ViewerClient({
         setPhase("unavailable");
       } else if (data.status === "web_viewer_disabled") {
         setPhase("native_required");
+      } else if (data.status === "mobile_web_disabled") {
+        setPhase("mobile_blocked");
       } else {
         if (data.status === "device_mismatch") {
           setNotice("This session is bound to another device or network. Please enter a fresh access code.");
@@ -92,11 +122,16 @@ export default function ViewerClient({
       setPhase("locked");
       return false;
     }
-  }, [slug]);
+  }, [allowMobileWeb, slug]);
 
   useEffect(() => {
-    if (isActive && allowWebViewer) checkSession();
-  }, [isActive, allowWebViewer, checkSession]);
+    if (!isActive || !allowWebViewer) return;
+    if (!allowMobileWeb && (initialIsMobileBrowser || detectClientMobileOrTabletBrowser())) {
+      setPhase("mobile_blocked");
+      return;
+    }
+    checkSession();
+  }, [isActive, allowWebViewer, allowMobileWeb, initialIsMobileBrowser, checkSession]);
 
   if (phase === "native_required") {
     return (
@@ -110,6 +145,25 @@ export default function ViewerClient({
           <p className="mt-2 text-sm text-slate-500">
             The owner has restricted &ldquo;{title}&rdquo; to the secure desktop/mobile viewer app. It cannot be opened
             in a web browser.
+          </p>
+        </div>
+      </Centered>
+    );
+  }
+
+  if (phase === "mobile_blocked") {
+    return (
+      <Centered>
+        <div
+          className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"
+          data-testid="mobile-web-blocked"
+        >
+          <div className="mb-3 text-4xl">💻</div>
+          <h1 className="text-lg font-semibold">Desktop browser or secure app required</h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Mobile web browsers are disabled for &ldquo;{title}&rdquo; to prevent OS App-Switcher / Recents thumbnail
+            leakage. Please open this link on a desktop browser (Windows, macOS, or Linux) or in the secure native
+            viewer app.
           </p>
         </div>
       </Centered>
@@ -143,6 +197,8 @@ export default function ViewerClient({
         title={title}
         description={description}
         notice={notice}
+        onMobileBlocked={() => setPhase("mobile_blocked")}
+        onNativeRequired={() => setPhase("native_required")}
         onUnlocked={(info) => {
           setNotice(null);
           setSession(info);
@@ -157,10 +213,14 @@ export default function ViewerClient({
       slug={slug}
       title={title}
       session={session}
+      onMobileBlocked={() => {
+        setSession(null);
+        setPhase("mobile_blocked");
+      }}
       onEnded={(msg) => {
         setSession(null);
         setNotice(msg);
-        setPhase((p) => (p === "native_required" || p === "unavailable" ? p : "locked"));
+        setPhase((p) => (p === "native_required" || p === "mobile_blocked" || p === "unavailable" ? p : "locked"));
       }}
       recheck={checkSession}
     />
@@ -176,12 +236,16 @@ function PasswordGate({
   title,
   description,
   notice,
+  onMobileBlocked,
+  onNativeRequired,
   onUnlocked,
 }: {
   slug: string;
   title: string;
   description: string | null;
   notice: string | null;
+  onMobileBlocked: () => void;
+  onNativeRequired: () => void;
   onUnlocked: (s: SessionInfo) => void;
 }) {
   const [code, setCode] = useState("");
@@ -219,6 +283,14 @@ function PasswordGate({
           viewerIp: data.viewerIp ?? "bound",
           key: Date.now(),
         });
+        return;
+      }
+      if (res.status === 403 && data.code === "mobile_web_disabled") {
+        onMobileBlocked();
+        return;
+      }
+      if (res.status === 403 && data.code === "native_client_required") {
+        onNativeRequired();
         return;
       }
       if (res.status === 429 || data.retryAfterSec > 0) {
@@ -313,7 +385,6 @@ async function decodeBlobToOffscreenCanvas(blob: Blob): Promise<HTMLCanvasElemen
     const ctx = offscreen.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D context unavailable");
     ctx.drawImage(img, 0, 0);
-    // Detach source immediately so nothing holds onto the revoked object URL
     img.src = "";
     return offscreen;
   } finally {
@@ -325,12 +396,14 @@ function Reader({
   slug,
   title,
   session,
+  onMobileBlocked,
   onEnded,
   recheck,
 }: {
   slug: string;
   title: string;
   session: SessionInfo;
+  onMobileBlocked: () => void;
   onEnded: (msg: string) => void;
   recheck: () => Promise<boolean>;
 }) {
@@ -340,12 +413,17 @@ function Reader({
   const [loading, setLoading] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [canFullscreen, setCanFullscreen] = useState(true);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
-  // Anti-screenshot & anti-idle state
+  // Anti-screenshot, mobile lifecycle & anti-idle state
   const [windowInactive, setWindowInactive] = useState(() =>
     typeof document !== "undefined" ? document.hidden : false,
   );
+  // On touch/mobile devices returning from App Switcher / Tab Switcher, hold the curtain until
+  // the viewer explicitly taps "Tap to resume reading" so mid-transition switcher animations
+  // cannot snapshot a prematurely restored canvas.
+  const [touchResumePending, setTouchResumePending] = useState(false);
   const [captureCooldownUntil, setCaptureCooldownUntil] = useState(0);
   const [idleTimeoutSec, setIdleTimeoutSec] = useState(120);
   const [idleLocked, setIdleLocked] = useState(false);
@@ -354,9 +432,27 @@ function Reader({
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const curtainRef = useRef<HTMLDivElement>(null);
   // Decoded page pixels live ONLY in this JS closure ref, never in an <img> DOM node.
   const frameBufferRef = useRef<HTMLCanvasElement | null>(null);
   const lastActivityRef = useRef<number>(Date.now());
+  const lastScrollMsRef = useRef<number>(0);
+
+  // Mirror latest shield state in a ref so synchronous DOM event handlers never read stale state.
+  const shieldStateRef = useRef({
+    windowInactive,
+    touchResumePending,
+    captureCooldownUntil,
+    idleLocked,
+    isTouchDevice,
+  });
+  shieldStateRef.current = {
+    windowInactive,
+    touchResumePending,
+    captureCooldownUntil,
+    idleLocked,
+    isTouchDevice,
+  };
 
   const total = session.pageCount;
   const serverNowMs = now + session.offset;
@@ -367,31 +463,40 @@ function Reader({
     now,
     captureCooldownUntil,
     windowInactive,
+    touchResumePending,
     idleLocked,
   });
 
-  /** Paint from closure frameBuffer when unobstructed; wipe canvas framebuffer when curtain is active. */
-  const syncCanvasVisibility = useCallback((obscured: boolean) => {
-    syncCanvasFramebuffer(canvasRef.current, frameBufferRef.current, obscured);
+  /**
+   * Synchronously drive BOTH `<canvas>` (`clearRect` + `style.visibility = "hidden"`) AND
+   * the pre-mounted `[data-testid="privacy-curtain"]` (`style.display = "flex" | "none"`)
+   * in 0ms inside native event handlers before React reconciliation runs.
+   */
+  const applyShieldDomSync = useCallback((reason: CurtainReason) => {
+    syncPrivacyShieldDom(canvasRef.current, frameBufferRef.current, curtainRef.current, reason);
   }, []);
 
   useEffect(() => {
-    syncCanvasVisibility(curtainReason !== null);
-  }, [curtainReason, syncCanvasVisibility]);
+    applyShieldDomSync(curtainReason);
+  }, [curtainReason, applyShieldDomSync]);
 
   const engageCaptureCurtain = useCallback(
     (clearClipboard: boolean) => {
-      const until = Date.now() + CAPTURE_COOLDOWN_MS;
+      const current = Date.now();
+      const until = current + CAPTURE_COOLDOWN_MS;
+      // 1. Synchronous DOM wipe + curtain reveal BEFORE React state update
+      shieldStateRef.current.captureCooldownUntil = until;
+      applyShieldDomSync("shortcut");
+      // 2. Sync React UI state
       setCaptureCooldownUntil(until);
-      setNow(Date.now());
-      syncCanvasVisibility(true);
+      setNow(current);
       if (clearClipboard && typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
         navigator.clipboard.writeText("").catch(() => {
           /* Clipboard write permission may not be granted; ignore silently */
         });
       }
     },
-    [syncCanvasVisibility],
+    [applyShieldDomSync],
   );
 
   // Fetch page as authenticated Blob -> draw onto <canvas> -> immediately URL.revokeObjectURL
@@ -414,6 +519,10 @@ function Reader({
           } catch {}
           if (cancelled) return;
           setLoading(false);
+          if (errStatus === "mobile_web_disabled") {
+            onMobileBlocked();
+            return;
+          }
           if (errStatus === "device_mismatch") {
             onEnded("This session is bound to another device or network. Please enter a fresh access code.");
             return;
@@ -438,12 +547,15 @@ function Reader({
           canvas.height = decoded.height;
         }
         setLoading(false);
-        syncCanvasVisibility(
-          captureCooldownUntil > Date.now() ||
-            (typeof document !== "undefined" && document.hidden) ||
-            windowInactive ||
-            idleLocked,
-        );
+        const currentReason = resolveCurtainReason({
+          now: Date.now(),
+          captureCooldownUntil: shieldStateRef.current.captureCooldownUntil,
+          windowInactive:
+            shieldStateRef.current.windowInactive || (typeof document !== "undefined" && document.hidden),
+          touchResumePending: shieldStateRef.current.touchResumePending,
+          idleLocked: shieldStateRef.current.idleLocked,
+        });
+        applyShieldDomSync(currentReason);
       } catch (err) {
         if (cancelled || (err as Error)?.name === "AbortError") return;
         setLoading(false);
@@ -457,9 +569,12 @@ function Reader({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug, page, session.key]);
 
-  // Wipe offscreen buffer on unmount + detect Fullscreen API support (e.g. iOS iPhone Safari lacks it)
+  // Wipe offscreen buffer on unmount + detect Fullscreen API & touch capabilities
   useEffect(() => {
     setCanFullscreen(Boolean(document.fullscreenEnabled));
+    const touch = detectTouchCapableDevice();
+    setIsTouchDevice(touch);
+    shieldStateRef.current.isTouchDevice = touch;
     return () => {
       if (frameBufferRef.current) {
         frameBufferRef.current.width = 0;
@@ -484,35 +599,77 @@ function Reader({
     const t = setInterval(() => {
       const current = Date.now();
       setNow(current);
-      if (!idleLocked && current - lastActivityRef.current >= idleTimeoutSec * 1000) {
+      if (!shieldStateRef.current.idleLocked && current - lastActivityRef.current >= idleTimeoutSec * 1000) {
+        shieldStateRef.current.idleLocked = true;
+        applyShieldDomSync("idle");
         setIdleLocked(true);
       }
     }, 250);
     return () => clearInterval(t);
-  }, [idleLocked, idleTimeoutSec]);
+  }, [applyShieldDomSync, idleTimeoutSec]);
 
-  // Reset inactivity timer on user interaction
+  // Reset inactivity timer on user interaction & track scroll momentum (to avoid false lockouts on mobile scroll)
   useEffect(() => {
     const bump = () => {
       lastActivityRef.current = Date.now();
     };
+    const onScrollOrTouchMove = () => {
+      const t = Date.now();
+      lastActivityRef.current = t;
+      lastScrollMsRef.current = t;
+    };
     const events = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] as const;
     for (const ev of events) window.addEventListener(ev, bump, { passive: true });
+    window.addEventListener("touchmove", onScrollOrTouchMove, { passive: true });
     const scroller = scrollRef.current;
-    scroller?.addEventListener("scroll", bump, { passive: true });
+    scroller?.addEventListener("scroll", onScrollOrTouchMove, { passive: true });
     return () => {
       for (const ev of events) window.removeEventListener(ev, bump);
-      scroller?.removeEventListener("scroll", bump);
+      window.removeEventListener("touchmove", onScrollOrTouchMove);
+      scroller?.removeEventListener("scroll", onScrollOrTouchMove);
     };
   }, []);
 
-  // Focus & Visibility Privacy Curtain (anti-Snipping Tool / Alt-Tab / app switcher)
+  // Desktop + Mobile Lifecycle & System-Gesture Privacy Curtain (synchronous 0ms DOM obscuration)
   useEffect(() => {
-    return bindFocusVisibilityGuard(window, document, (inactive) => {
-      setWindowInactive(inactive);
-      if (inactive) syncCanvasVisibility(true);
-    });
-  }, [syncCanvasVisibility]);
+    return bindFocusVisibilityGuard(
+      window,
+      document,
+      (inactive) => {
+        if (inactive) {
+          const holdForTouch = shieldStateRef.current.isTouchDevice;
+          shieldStateRef.current.windowInactive = true;
+          if (holdForTouch) shieldStateRef.current.touchResumePending = true;
+          // 1. Synchronously clear <canvas> + reveal curtainRef BEFORE React state scheduling
+          const immediateReason = resolveCurtainReason({
+            now: Date.now(),
+            captureCooldownUntil: shieldStateRef.current.captureCooldownUntil,
+            windowInactive: true,
+            touchResumePending: shieldStateRef.current.touchResumePending,
+            idleLocked: shieldStateRef.current.idleLocked,
+          });
+          applyShieldDomSync(immediateReason);
+          // 2. Reconcile React state
+          setWindowInactive(true);
+          if (holdForTouch) setTouchResumePending(true);
+        } else {
+          shieldStateRef.current.windowInactive = false;
+          const nextReason = resolveCurtainReason({
+            now: Date.now(),
+            captureCooldownUntil: shieldStateRef.current.captureCooldownUntil,
+            windowInactive: false,
+            touchResumePending: shieldStateRef.current.touchResumePending,
+            idleLocked: shieldStateRef.current.idleLocked,
+          });
+          applyShieldDomSync(nextReason);
+          setWindowInactive(false);
+        }
+      },
+      {
+        isScrollingRecently: () => Date.now() - lastScrollMsRef.current < 220,
+      },
+    );
+  }, [applyShieldDomSync]);
 
   // Shortcut, Selection, Drag, ContextMenu & Print Deterrents
   useEffect(() => {
@@ -571,12 +728,30 @@ function Reader({
     }
   }, [remaining, onEnded]);
 
+  function resumeFromTouchCurtain() {
+    if (typeof document !== "undefined" && document.hidden) return;
+    lastActivityRef.current = Date.now();
+    shieldStateRef.current.windowInactive = false;
+    shieldStateRef.current.touchResumePending = false;
+    const nextReason = resolveCurtainReason({
+      now: Date.now(),
+      captureCooldownUntil: shieldStateRef.current.captureCooldownUntil,
+      windowInactive: false,
+      touchResumePending: false,
+      idleLocked: shieldStateRef.current.idleLocked,
+    });
+    applyShieldDomSync(nextReason);
+    setWindowInactive(false);
+    setTouchResumePending(false);
+  }
+
   async function resumeFromIdle() {
     setResumingIdle(true);
     const ok = await recheck();
     setResumingIdle(false);
     if (ok) {
       lastActivityRef.current = Date.now();
+      shieldStateRef.current.idleLocked = false;
       setIdleLocked(false);
     }
   }
@@ -594,6 +769,9 @@ function Reader({
   const btn =
     "rounded-md px-2.5 py-1.5 text-sm text-slate-200 hover:bg-white/10 disabled:opacity-40 disabled:hover:bg-transparent";
   const liveUtc = fmtUtcSecond(serverNowMs);
+  // Default to "inactive" copy inside the pre-mounted curtain so 0ms synchronous reveals
+  // before React re-renders already display the complete styled privacy shield card.
+  const displayReason = curtainReason ?? "inactive";
 
   return (
     <div
@@ -703,9 +881,11 @@ function Reader({
               <canvas
                 ref={canvasRef}
                 data-testid="page-canvas"
-                className={`block h-auto w-full transition duration-75 ${
-                  curtainReason !== null ? "invisible opacity-0 blur-2xl" : "visible opacity-100"
-                }`}
+                style={{
+                  visibility: curtainReason !== null ? "hidden" : "visible",
+                  opacity: curtainReason !== null ? 0 : 1,
+                }}
+                className="block h-auto w-full"
               />
 
               {/* Live temporal forensic watermark overlay for screen-recording attribution */}
@@ -730,58 +910,70 @@ function Reader({
           </div>
         </div>
 
-        {/* Focus / Visibility / Capture-Shortcut / Inactivity Privacy Curtain */}
-        {curtainReason !== null && (
-          <div
-            data-testid="privacy-curtain"
-            data-reason={curtainReason}
-            className="absolute inset-0 z-40 flex items-center justify-center bg-slate-950/96 px-6 text-center text-white backdrop-blur-xl"
-          >
-            <div className="max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-600/20 text-2xl">
-                🛡️
-              </div>
-              {curtainReason === "inactive" && (
-                <>
-                  <h2 className="text-lg font-semibold">Document hidden while window is inactive</h2>
-                  <p className="mt-2 text-sm text-slate-400">
-                    For security against screen capture tools, pages are cleared whenever this browser window or tab
-                    loses focus. Click inside this window to continue reading.
-                  </p>
-                </>
-              )}
-              {curtainReason === "shortcut" && (
-                <>
-                  <h2 className="text-lg font-semibold">Screen capture, printing & saving are restricted</h2>
-                  <p className="mt-2 text-sm text-slate-400">
-                    Protected view was temporarily hidden after a capture, print, save, or inspection shortcut.
-                    Resuming in <span className="font-mono font-semibold text-rose-300">{captureCooldownLeftSec}s</span>…
-                  </p>
-                </>
-              )}
-              {curtainReason === "idle" && (
-                <>
-                  <h2 className="text-lg font-semibold">Viewing paused due to inactivity</h2>
-                  <p className="mt-2 text-sm text-slate-400">
-                    No activity was detected for {Math.round(idleTimeoutSec / 60)} minute
-                    {idleTimeoutSec === 60 ? "" : "s"}. Resume to verify your session and continue reading.
-                  </p>
+        {/* Pre-mounted Privacy Curtain — synchronously revealed (`style.display = "flex"`) inside event handlers */}
+        <div
+          ref={curtainRef}
+          data-testid="privacy-curtain"
+          data-reason={curtainReason ?? undefined}
+          data-active={curtainReason !== null ? "true" : "false"}
+          aria-hidden={curtainReason === null ? true : undefined}
+          style={{ display: curtainReason !== null ? "flex" : "none" }}
+          className="absolute inset-0 z-40 items-center justify-center bg-slate-950/96 px-6 text-center text-white backdrop-blur-xl"
+        >
+          <div className="max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-600/20 text-2xl">
+              🛡️
+            </div>
+            {displayReason === "inactive" && (
+              <>
+                <h2 className="text-lg font-semibold">Document hidden while window is inactive</h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  For security against screen capture and app-switcher thumbnails, pages are cleared whenever this
+                  browser window or tab loses focus.
+                </p>
+                {touchResumePending && !windowInactive && (
                   <button
                     type="button"
-                    disabled={resumingIdle}
-                    onClick={resumeFromIdle}
-                    className="mt-5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                    data-testid="tap-to-resume"
+                    onClick={resumeFromTouchCurtain}
+                    className="mt-5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
                   >
-                    {resumingIdle ? "Checking session…" : "Resume reading"}
+                    Tap to resume reading
                   </button>
-                </>
-              )}
-              <p className="mt-4 font-mono text-[11px] text-slate-500">
-                SID {session.sessionId} • IP {session.viewerIp} • {liveUtc}
-              </p>
-            </div>
+                )}
+              </>
+            )}
+            {displayReason === "shortcut" && (
+              <>
+                <h2 className="text-lg font-semibold">Screen capture, printing & saving are restricted</h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  Protected view was temporarily hidden after a capture, print, save, or inspection shortcut. Resuming
+                  in <span className="font-mono font-semibold text-rose-300">{captureCooldownLeftSec}s</span>…
+                </p>
+              </>
+            )}
+            {displayReason === "idle" && (
+              <>
+                <h2 className="text-lg font-semibold">Viewing paused due to inactivity</h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  No activity was detected for {Math.round(idleTimeoutSec / 60)} minute
+                  {idleTimeoutSec === 60 ? "" : "s"}. Resume to verify your session and continue reading.
+                </p>
+                <button
+                  type="button"
+                  disabled={resumingIdle}
+                  onClick={resumeFromIdle}
+                  className="mt-5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+                >
+                  {resumingIdle ? "Checking session…" : "Resume reading"}
+                </button>
+              </>
+            )}
+            <p className="mt-4 font-mono text-[11px] text-slate-500">
+              SID {session.sessionId} • IP {session.viewerIp} • {liveUtc}
+            </p>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

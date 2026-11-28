@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
-import { getClientIp } from "@/lib/request";
+import { nativeClientApiEnabled } from "@/lib/env";
+import { getClientIp, getUserAgent } from "@/lib/request";
 import { clearViewerCookie, getViewerSession, publicSessionId } from "@/lib/viewerSession";
+import { isMobileBrowserUserAgent, resolveClientType } from "@/lib/viewerSessionPolicy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,7 +20,18 @@ export async function GET(req: NextRequest, { params }: Ctx) {
 
   const { status, session } = await getViewerSession(doc, req.headers);
   if (status !== "valid" || !session) {
-    return NextResponse.json({ status, allowWebViewer: doc.allowWebViewer }, { headers: NO_STORE });
+    const clientType = resolveClientType(req.headers, nativeClientApiEnabled());
+    let effectiveStatus = status;
+    if (status === "missing" && clientType === "web") {
+      if (!doc.allowWebViewer) effectiveStatus = "web_viewer_disabled";
+      else if (!doc.allowMobileWeb && isMobileBrowserUserAgent(getUserAgent(req.headers))) {
+        effectiveStatus = "mobile_web_disabled";
+      }
+    }
+    return NextResponse.json(
+      { status: effectiveStatus, allowWebViewer: doc.allowWebViewer, allowMobileWeb: doc.allowMobileWeb },
+      { headers: NO_STORE },
+    );
   }
   return NextResponse.json(
     {

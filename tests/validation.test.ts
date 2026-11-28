@@ -40,10 +40,13 @@ describe("document settings validation", () => {
     expect(validateDocumentSettings({ passwordDurationSec: 30 }, { passwordDurationSec: 60, gracePeriodSec: 10 }).ok).toBe(true);
   });
 
-  it("validates the allowWebViewer flag", () => {
+  it("validates the allowWebViewer and allowMobileWeb flags", () => {
     expect(validateDocumentSettings({ allowWebViewer: false })).toEqual({ ok: true, value: { allowWebViewer: false } });
     expect(validateDocumentSettings({ allowWebViewer: "true" })).toEqual({ ok: true, value: { allowWebViewer: true } });
     expect(validateDocumentSettings({ allowWebViewer: "nope" }).ok).toBe(false);
+    expect(validateDocumentSettings({ allowMobileWeb: false })).toEqual({ ok: true, value: { allowMobileWeb: false } });
+    expect(validateDocumentSettings({ allowMobileWeb: "false" })).toEqual({ ok: true, value: { allowMobileWeb: false } });
+    expect(validateDocumentSettings({ allowMobileWeb: 123 }).ok).toBe(false);
   });
 
   it("slugifies titles", () => {

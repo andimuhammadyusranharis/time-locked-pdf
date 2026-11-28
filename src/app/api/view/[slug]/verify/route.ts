@@ -5,7 +5,7 @@ import { getVerifyGuard } from "@/lib/rateLimit";
 import { getClientIp, getUserAgent } from "@/lib/request";
 import { verifyCode } from "@/lib/totp";
 import { createViewerSession, publicSessionId } from "@/lib/viewerSession";
-import { resolveClientType } from "@/lib/viewerSessionPolicy";
+import { isMobileBrowserUserAgent, resolveClientType } from "@/lib/viewerSessionPolicy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,6 +15,7 @@ const NO_STORE = { "Cache-Control": "no-store, no-cache, must-revalidate, privat
 export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const ip = getClientIp(req.headers);
+  const ua = getUserAgent(req.headers);
   const clientType = resolveClientType(req.headers, nativeClientApiEnabled());
 
   const doc = await prisma.document.findUnique({ where: { slug } });
@@ -24,6 +25,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   if (clientType === "web" && !doc.allowWebViewer) {
     return NextResponse.json(
       { error: "This document can only be opened in the secure native viewer.", code: "native_client_required" },
+      { status: 403, headers: NO_STORE },
+    );
+  }
+  if (clientType === "web" && !doc.allowMobileWeb && isMobileBrowserUserAgent(ua)) {
+    return NextResponse.json(
+      {
+        error: "Mobile web browsers are disabled for this document. Please open on a desktop browser or the secure native viewer.",
+        code: "mobile_web_disabled",
+      },
       { status: 403, headers: NO_STORE },
     );
   }
@@ -60,7 +70,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
   }
 
   guard.recordSuccess(ip, doc.id);
-  const { session, bearerToken } = await createViewerSession(doc, ip, getUserAgent(req.headers), req, clientType);
+  const { session, bearerToken } = await createViewerSession(doc, ip, ua, req, clientType);
   return NextResponse.json(
     {
       ok: true,
@@ -70,7 +80,6 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
       pageCount: doc.pageCount,
       sessionId: publicSessionId(session),
       viewerIp: ip,
-      // Only native clients receive the token (to store in the OS keystore); web uses the HttpOnly cookie.
       ...(bearerToken ? { sessionToken: bearerToken, tokenType: "Bearer" } : {}),
     },
     { headers: NO_STORE },

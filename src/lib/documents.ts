@@ -25,6 +25,7 @@ export interface AdminDocumentDTO {
   gracePeriodSec: number;
   isActive: boolean;
   allowWebViewer: boolean;
+  allowMobileWeb: boolean;
   createdAt: string;
   activeSessions: number;
   sessions: ActiveViewerSessionDTO[];
@@ -57,6 +58,7 @@ export function toAdminDTO(doc: Document, activeSessionsList: ViewerSession[] = 
     gracePeriodSec: doc.gracePeriodSec,
     isActive: doc.isActive,
     allowWebViewer: doc.allowWebViewer,
+    allowMobileWeb: doc.allowMobileWeb,
     createdAt: doc.createdAt.toISOString(),
     activeSessions: activeSessionsList.length,
     sessions: activeSessionsList.map(toSessionDTO),

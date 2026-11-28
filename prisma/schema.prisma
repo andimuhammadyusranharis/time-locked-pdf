@@ -24,6 +24,9 @@ model Document {
   isActive            Boolean         @default(true)
   /// Phase 2 hook: when false, only the native secure viewer client may open this document.
   allowWebViewer      Boolean         @default(true)
+  /// Mobile app-switcher mitigation: when false, mobile web browsers (iOS/Android) are blocked
+  /// while desktop browsers (and Phase 2 native secure apps) remain allowed.
+  allowMobileWeb      Boolean         @default(true)
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @updatedAt
   sessions            ViewerSession[]

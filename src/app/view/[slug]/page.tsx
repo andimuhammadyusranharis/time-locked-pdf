@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { isMobileBrowserUserAgent } from "@/lib/viewerSessionPolicy";
 import ViewerClient from "./ViewerClient";
 
 export const dynamic = "force-dynamic";
@@ -10,7 +12,7 @@ type Props = { params: Promise<{ slug: string }> };
 async function getDoc(slug: string) {
   return prisma.document.findUnique({
     where: { slug },
-    select: { title: true, description: true, isActive: true, allowWebViewer: true },
+    select: { title: true, description: true, isActive: true, allowWebViewer: true, allowMobileWeb: true },
   });
 }
 
@@ -26,6 +28,7 @@ export default async function ViewPage({ params }: Props) {
   const { slug } = await params;
   const doc = await getDoc(slug);
   if (!doc) notFound();
+  const ua = (await headers()).get("user-agent") ?? "";
   return (
     <>
       <style data-testid="viewer-print-block" dangerouslySetInnerHTML={{ __html: PRINT_BLOCK_CSS }} />
@@ -35,6 +38,8 @@ export default async function ViewPage({ params }: Props) {
         description={doc.description}
         isActive={doc.isActive}
         allowWebViewer={doc.allowWebViewer}
+        allowMobileWeb={doc.allowMobileWeb}
+        initialIsMobileBrowser={isMobileBrowserUserAgent(ua)}
       />
     </>
   );

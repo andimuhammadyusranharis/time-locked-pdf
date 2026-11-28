@@ -14,6 +14,7 @@ export interface DocumentSettingsInput {
   gracePeriodSec?: unknown;
   isActive?: unknown;
   allowWebViewer?: unknown;
+  allowMobileWeb?: unknown;
 }
 
 export interface DocumentSettings {
@@ -24,6 +25,7 @@ export interface DocumentSettings {
   gracePeriodSec?: number;
   isActive?: boolean;
   allowWebViewer?: boolean;
+  allowMobileWeb?: boolean;
 }
 
 /** Strip control characters and trim. */
@@ -79,6 +81,13 @@ export function validateDocumentSettings(
     else if (input.allowWebViewer === "true" || input.allowWebViewer === "false") {
       out.allowWebViewer = input.allowWebViewer === "true";
     } else return { ok: false, error: "allowWebViewer must be a boolean." };
+  }
+
+  if (input.allowMobileWeb !== undefined) {
+    if (typeof input.allowMobileWeb === "boolean") out.allowMobileWeb = input.allowMobileWeb;
+    else if (input.allowMobileWeb === "true" || input.allowMobileWeb === "false") {
+      out.allowMobileWeb = input.allowMobileWeb === "true";
+    } else return { ok: false, error: "allowMobileWeb must be a boolean." };
   }
 
   const duration = out.passwordDurationSec ?? current?.passwordDurationSec;
