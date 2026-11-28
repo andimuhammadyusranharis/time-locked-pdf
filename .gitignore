@@ -1,0 +1,26 @@
+# dependencies & build outputs
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# environment secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# local SQLite database & uploaded PDFs
+prisma/*.db
+prisma/*.db-*
+storage/
+e2e-output/
+
+# local OS / editor / Graphify machine-local files
+.DS_Store
+Thumbs.db
+.claude/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/cache/
+graphify-out/20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]/

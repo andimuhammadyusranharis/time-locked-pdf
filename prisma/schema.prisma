@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Document {
+  id                  String          @id @default(cuid())
+  slug                String          @unique
+  title               String
+  description         String?
+  fileUuid            String          @unique
+  originalName        String
+  fileSize            Int
+  pageCount           Int
+  /// Per-document HMAC secret (hex) used to derive rotating access codes.
+  secret              String
+  passwordDurationSec Int             @default(60)
+  sessionDurationSec  Int             @default(1800)
+  gracePeriodSec      Int             @default(10)
+  isActive            Boolean         @default(true)
+  /// Phase 2 hook: when false, only the native secure viewer client may open this document.
+  allowWebViewer      Boolean         @default(true)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  sessions            ViewerSession[]
+}
+
+model ViewerSession {
+  id         String    @id @default(cuid())
+  documentId String
+  document   Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the random session token; the raw token only lives in the viewer's cookie / native keystore.
+  tokenHash  String    @unique
+  ipAddress  String
+  userAgent  String
+  /// "web" (HttpOnly cookie) or "native" (Authorization: Bearer header, Phase 2 client).
+  clientType String    @default("web")
+  createdAt  DateTime  @default(now())
+  expiresAt  DateTime
+  revokedAt  DateTime?
+
+  @@index([documentId])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
