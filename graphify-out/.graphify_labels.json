@@ -1,0 +1,21 @@
+{
+  "0": "Viewer Session API",
+  "1": "Product Requirements (PRD)",
+  "2": "Build Config & Dependencies",
+  "3": "Admin Documents API",
+  "4": "Secure PDF Viewer",
+  "5": "Auth & Rate Limiting",
+  "6": "TypeScript Config",
+  "7": "PDF Rendering & Watermark",
+  "8": "Admin Dashboard UI",
+  "9": "Rotating Password Engine",
+  "10": "E2E Test Scripts",
+  "11": "Dev Dependencies",
+  "12": "File Storage Adapter",
+  "13": "Admin Login Page",
+  "14": "Graphify Usage Rules",
+  "15": "Not Found Page",
+  "16": "Home Page",
+  "17": "PostCSS Config",
+  "18": "Vitest Config"
+}
